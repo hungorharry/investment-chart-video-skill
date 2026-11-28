@@ -28,6 +28,7 @@ Build high-retention, repeatable **9:16 vertical finance storytelling videos** (
 
 1. **Mode 1 — Single Asset (`templates/compositions/race.html`):** Deep-dive into one stock/coin (`NVDA`, `AAPL`, `BTC-USD`) with a CEO intro, dynamic Y-axis, milestone photo pins, and Market Cap tracking.
 2. **Mode 2 — 2-Company Versus (`templates/compositions/versus.html`):** Head-to-head race between two assets (e.g., `FPT.VN` vs `VNM.VN`, `AAPL` vs `MSFT`, `BTC-USD` vs `NVDA`). Both start at the same initial capital (e.g., `100M VND` for `.VN` tickers, `$1,000` for US/Crypto) and race on a shared dynamic Y-axis with lead-change card highlighting.
+3. **Mode 3 — Top 10 Bar Chart Race (`templates/compositions/race10.html`):** Fast-paced 20s Bar Chart Race comparing 15 contenders (Top 10 visible) with real company logos, Market Cap, smooth Gaussian-interpolated Y-axis rank swaps (`getSmoothedRank` + `getSmoothedMult`), warm 115 BPM audio (`--duration 20`, no high-pitched arps/ticks), and an **End Winner Spotlight** (`17.1s → 20.0s`) that blurs the race board (`blur(8px)`) and pops up a centered Champion modal dynamically populated from the actual `#1`–`#3` finishers.
 
 ## Workflow
 
@@ -36,9 +37,9 @@ Build high-retention, repeatable **9:16 vertical finance storytelling videos** (
      ```bash
      python scripts/fetch_monthly_prices.py --ticker NVDA --start 2016-01-01 --out monthly.json
      ```
-   - Two-company comparison (including Vietnam stocks with `.VN` suffix):
+   - Multi-company comparison / Top 10 Bar Chart Race (including Vietnam stocks with `.VN` suffix):
      ```bash
-     python scripts/fetch_monthly_prices.py --tickers FPT.VN,VNM.VN --start 2016-01-01 --out versus_monthly.json
+     python scripts/fetch_monthly_prices.py --tickers XOM,CVX,COP,EOG,SLB,OXY,MPC,VLO,PSX,HAL,DVN,BKR,FANG,KMI,WMB --start 2016-01-01 --out race15_monthly.json
      ```
 2. **Research Events & Download Real Assets:**
    - Search for 6–7 key historical catalysts (including the latest current-month news) and download authentic images (CEO portrait, hardware/product photos, crisis/crash visuals, company SVG logo) into `assets/`.

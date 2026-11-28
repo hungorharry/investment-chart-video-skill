@@ -34,54 +34,56 @@ def generate_all(duration: float, out_dir: str):
     os.makedirs(out_dir, exist_ok=True)
     n_samples = int(SR * duration)
     bgm = [0.0] * n_samples
+    # Warm documentary chord progression (Am7 - Fmaj7 - Cmaj7 - G6) in low-mid register
     chords = [
-        [110.0, 164.81, 220.0, 261.63],
-        [87.31, 130.81, 174.61, 220.0],
-        [130.81, 196.00, 261.63, 329.63],
-        [98.00, 146.83, 196.00, 246.94],
+        [110.00, 164.81, 196.00, 261.63],
+        [87.31,  130.81, 174.61, 220.00],
+        [130.81, 196.00, 246.94, 329.63],
+        [98.00,  146.83, 196.00, 246.94],
     ]
 
     for i in range(n_samples):
         t = i / SR
-        beat_pos = (t * 2.0) % 1.0
-        bar_idx = int(t / 2.0) % 4
+        bar_len = 2.5
+        bar_idx = int(t / bar_len) % 4
+        bar_pos = (t % bar_len) / bar_len
         chord = chords[bar_idx]
 
-        kick_env = math.exp(-beat_pos * 12.0)
-        kick_freq = 48.0 + 75.0 * math.exp(-beat_pos * 28.0)
-        kick = 0.36 * kick_env * math.sin(2 * math.pi * kick_freq * t)
+        # Smooth warm pad envelope (no sharp ticks or high "piw piw" arps)
+        pad_env = 0.75 + 0.25 * math.sin(math.pi * bar_pos)
+        pad = 0.0
+        for idx, freq in enumerate(chord):
+            weight = 0.14 if idx == 0 else 0.075
+            pad += weight * math.sin(2 * math.pi * freq * t)
 
-        arp_idx = int(t * 8.0) % 4
-        arp_pos = (t * 8.0) % 1.0
-        arp_env = math.exp(-arp_pos * 5.0)
-        arp = 0.14 * arp_env * math.sin(2 * math.pi * chord[arp_idx] * 2.0 * t)
+        # Snappy warm pulse (115 BPM, deep sub-bass without high "piw piw" notes)
+        beat_pos = (t * (115.0 / 60.0)) % 1.0
+        pulse_env = math.exp(-beat_pos * 8.5)
+        pulse = 0.28 * pulse_env * math.sin(2 * math.pi * 60.0 * t)
 
-        bass = 0.18 * math.sin(2 * math.pi * chord[0] * t)
-        tick_pos = (t * 4.0) % 1.0
-        tick_env = math.exp(-tick_pos * 45.0)
-        tick = 0.06 * tick_env * math.sin(2 * math.pi * 1800.0 * t)
-
-        fade = min(1.0, t / 0.4) * min(1.0, (duration - t) / 0.8)
-        bgm[i] = fade * (kick + arp + bass + tick)
+        fade = min(1.0, t / 0.6) * min(1.0, (duration - t) / 1.0)
+        bgm[i] = fade * (pad * pad_env + pulse)
 
     write_wav(os.path.join(out_dir, "bgm.wav"), bgm)
     to_mp3(os.path.join(out_dir, "bgm.wav"), os.path.join(out_dir, "bgm.mp3"))
 
+    # Soft warm marimba tap (no high-pitched chirp)
     pop_samples = []
-    for i in range(int(SR * 0.35)):
+    for i in range(int(SR * 0.30)):
         t = i / SR
-        env = math.exp(-t * 14.0)
-        freq = 660.0 + 440.0 * min(1.0, t / 0.08)
-        pop_samples.append(0.55 * env * (math.sin(2 * math.pi * freq * t) + 0.3 * math.sin(2 * math.pi * freq * 1.5 * t)))
+        env = math.exp(-t * 16.0)
+        s = 0.42 * env * (math.sin(2 * math.pi * 392.0 * t) + 0.25 * math.sin(2 * math.pi * 588.0 * t))
+        pop_samples.append(s)
     write_wav(os.path.join(out_dir, "sfx_pop.wav"), pop_samples)
     to_mp3(os.path.join(out_dir, "sfx_pop.wav"), os.path.join(out_dir, "sfx_pop.mp3"))
 
+    # Deep low impact thud
     crash_samples = []
-    for i in range(int(SR * 0.55)):
+    for i in range(int(SR * 0.50)):
         t = i / SR
-        env = math.exp(-t * 7.5)
-        freq = 110.0 * math.exp(-t * 4.5) + 38.0
-        crash_samples.append(0.72 * env * math.tanh(1.8 * math.sin(2 * math.pi * freq * t)))
+        env = math.exp(-t * 8.0)
+        freq = 95.0 * math.exp(-t * 4.0) + 36.0
+        crash_samples.append(0.65 * env * math.tanh(1.6 * math.sin(2 * math.pi * freq * t)))
     write_wav(os.path.join(out_dir, "sfx_crash.wav"), crash_samples)
     to_mp3(os.path.join(out_dir, "sfx_crash.wav"), os.path.join(out_dir, "sfx_crash.mp3"))
 

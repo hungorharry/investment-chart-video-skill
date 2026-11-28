@@ -1,0 +1,673 @@
+<template>
+  <div id="root" data-composition-id="oil-race" data-start="0" data-duration="20" data-width="1080" data-height="1920">
+    <div id="stage">
+      <div id="header-clip">
+        <div class="top-row">
+          <div class="badge-dark">US ENERGY TOP 10 (15 CONTENDERS)</div>
+          <div class="badge-date" id="date-badge">JAN 2016</div>
+        </div>
+        <div class="title">$1,000 IN TOP 10 US OIL STOCKS</div>
+        <div class="subtitle">WHO SURVIVES 10 YEARS ON TOP?</div>
+      </div>
+
+      <div id="race-box">
+        <div id="rows-container"></div>
+      </div>
+
+      <div id="footer-pill">
+        <div class="footer-left">
+          <div class="footer-title" id="footer-leader">🏆 #1 LEADER: MPC (+1,097%)</div>
+          <div class="footer-sub" id="footer-runners">#2 VLO (+638%) | #3 WMB (+523%)</div>
+        </div>
+        <div class="footer-badge" id="footer-val">$11,970</div>
+      </div>
+
+      <div id="modal-overlay">
+        <div id="winner-modal">
+          <div class="modal-ribbon">🏆 CONGRATULATIONS!</div>
+          <div class="modal-sub-heading">10-YEAR #1 CHAMPION (2016–2026)</div>
+          <div class="modal-logo-wrap">
+            <img id="modal-logo" src="assets/logos/mpc.png" alt="Winner Logo" />
+          </div>
+          <div class="modal-ticker" id="modal-ticker">MPC</div>
+          <div class="modal-name" id="modal-name">Marathon Petroleum | CAP $55B</div>
+          <div class="modal-stat-box">
+            <div class="modal-stat-label">$1,000 INVESTED BECAME</div>
+            <div class="modal-stat-row">
+              <span class="modal-val" id="modal-val">$11,970</span>
+              <span class="modal-pct" id="modal-pct">+1,097%</span>
+            </div>
+          </div>
+          <div class="modal-runners" id="modal-runners">
+            #2 VLO (+638% | $7,380) &nbsp;|&nbsp; #3 WMB (+523% | $6,230)
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Montserrat:wght@600;700;800;900&display=swap');
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  #root {
+    position: absolute;
+    inset: 0;
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: radial-gradient(circle at 20% 10%, #ffffff 0%, #f1f5f9 55%, #e2e8f0 100%);
+    font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: #0f172a;
+  }
+
+  #stage {
+    position: absolute;
+    left: 44px;
+    right: 150px;
+    top: 185px;
+    bottom: 235px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  #header-clip {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    will-change: transform, opacity, filter;
+  }
+
+  .top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .badge-dark {
+    background: #0f172a;
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    padding: 10px 20px;
+    border-radius: 999px;
+  }
+
+  .badge-date {
+    font-family: 'JetBrains Mono', monospace;
+    background: #ecfdf5;
+    color: #047857;
+    border: 2px solid #6ee7b7;
+    font-size: 26px;
+    font-weight: 800;
+    padding: 8px 22px;
+    border-radius: 999px;
+  }
+
+  .title {
+    font-size: 44px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+    color: #0f172a;
+  }
+
+  .subtitle {
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #b91c1c;
+  }
+
+  #race-box {
+    position: relative;
+    flex: 1;
+    background: #ffffff;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 28px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+    overflow: hidden;
+    will-change: transform, opacity, filter;
+  }
+
+  #rows-container {
+    position: absolute;
+    inset: 18px 20px;
+  }
+
+  .race-row {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 98px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 0 18px;
+    border-radius: 18px;
+    background: #ffffff;
+    border: 1.5px solid #f1f5f9;
+    will-change: top, opacity;
+  }
+
+  .race-row.is-leader {
+    background: linear-gradient(90deg, #fefce8 0%, #ffffff 70%);
+    border-color: #fde047;
+    box-shadow: 0 6px 20px rgba(234, 179, 8, 0.14);
+  }
+
+  .rank-label {
+    width: 48px;
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 24px;
+    font-weight: 800;
+    color: #475569;
+    flex-shrink: 0;
+  }
+
+  .logo-box {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    background: #ffffff;
+    border: 1.5px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 5px;
+    flex-shrink: 0;
+  }
+
+  .logo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .ticker-col {
+    width: 122px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .ticker-name {
+    font-size: 24px;
+    font-weight: 900;
+    color: #0f172a;
+    line-height: 1.1;
+  }
+
+  .ticker-cap {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+    font-weight: 700;
+    color: #64748b;
+  }
+
+  .bar-track {
+    flex: 1;
+    height: 36px;
+    background: #f1f5f9;
+    border-radius: 999px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    min-width: 12px;
+    will-change: width;
+  }
+
+  .val-col {
+    width: 138px;
+    flex-shrink: 0;
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .val-dollar {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 24px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.1;
+  }
+
+  .val-pct {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    font-weight: 700;
+    color: #059669;
+  }
+
+  .val-pct.neg {
+    color: #dc2626;
+  }
+
+  #footer-pill {
+    background: #0f172a;
+    border: 2px solid #facc15;
+    border-radius: 22px;
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 14px 32px rgba(15, 23, 42, 0.22);
+    will-change: transform, opacity, filter;
+  }
+
+  .footer-left {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .footer-title {
+    font-size: 25px;
+    font-weight: 900;
+    color: #facc15;
+    letter-spacing: 0.01em;
+  }
+
+  .footer-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 19px;
+    font-weight: 700;
+    color: #e2e8f0;
+  }
+
+  .footer-badge {
+    font-family: 'JetBrains Mono', monospace;
+    background: #10b981;
+    color: #ffffff;
+    font-size: 28px;
+    font-weight: 800;
+    padding: 12px 24px;
+    border-radius: 14px;
+  }
+
+  #modal-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 50;
+  }
+
+  #winner-modal {
+    width: 780px;
+    background: linear-gradient(160deg, #0f172a 0%, #1e293b 100%);
+    border: 3px solid #facc15;
+    border-radius: 36px;
+    padding: 46px 40px 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    box-shadow: 0 32px 90px rgba(15, 23, 42, 0.55), 0 0 48px rgba(250, 204, 21, 0.28);
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+
+  .modal-ribbon {
+    background: linear-gradient(90deg, #facc15 0%, #f59e0b 100%);
+    color: #0f172a;
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    padding: 12px 34px;
+    border-radius: 999px;
+    margin-bottom: 18px;
+  }
+
+  .modal-sub-heading {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #cbd5e1;
+    margin-bottom: 26px;
+  }
+
+  .modal-logo-wrap {
+    width: 140px;
+    height: 140px;
+    border-radius: 32px;
+    background: #ffffff;
+    border: 4px solid #facc15;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  }
+
+  .modal-logo-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .modal-ticker {
+    font-size: 64px;
+    font-weight: 900;
+    color: #ffffff;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  .modal-name {
+    font-size: 24px;
+    font-weight: 700;
+    color: #94a3b8;
+    margin-top: 6px;
+    margin-bottom: 28px;
+  }
+
+  .modal-stat-box {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1.5px solid rgba(250, 204, 21, 0.35);
+    border-radius: 24px;
+    padding: 22px 28px;
+    margin-bottom: 24px;
+  }
+
+  .modal-stat-label {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #fde047;
+    margin-bottom: 10px;
+  }
+
+  .modal-stat-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 24px;
+  }
+
+  .modal-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 56px;
+    font-weight: 800;
+    color: #ffffff;
+  }
+
+  .modal-pct {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 40px;
+    font-weight: 800;
+    color: #34d399;
+  }
+
+  .modal-runners {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 21px;
+    font-weight: 700;
+    color: #cbd5e1;
+  }
+</style>
+
+<script>
+  const RAW_DATA = __DATA__;
+
+  const META = {
+    MPC:  { name: "Marathon Petroleum",  cap: "$55B",  c1: "#1d4ed8", c2: "#3b82f6", logo: "assets/logos/mpc.png" },
+    VLO:  { name: "Valero Energy",       cap: "$43B",  c1: "#0f766e", c2: "#14b8a6", logo: "assets/logos/vlo.png" },
+    WMB:  { name: "Williams Companies",  cap: "$72B",  c1: "#0369a1", c2: "#38bdf8", logo: "assets/logos/wmb.png" },
+    COP:  { name: "ConocoPhillips",      cap: "$135B", c1: "#b91c1c", c2: "#ef4444", logo: "assets/logos/cop.svg" },
+    PSX:  { name: "Phillips 66",         cap: "$52B",  c1: "#dc2626", c2: "#f87171", logo: "assets/logos/psx.png" },
+    CVX:  { name: "Chevron",             cap: "$285B", c1: "#0284c7", c2: "#60a5fa", logo: "assets/logos/cvx.png" },
+    KMI:  { name: "Kinder Morgan",       cap: "$61B",  c1: "#ea580c", c2: "#fb923c", logo: "assets/logos/kmi.png" },
+    XOM:  { name: "ExxonMobil",          cap: "$510B", c1: "#be123c", c2: "#f43f5e", logo: "assets/logos/xom.svg" },
+    FANG: { name: "Diamondback Energy",  cap: "$49B",  c1: "#b45309", c2: "#f59e0b", logo: "assets/logos/fang.png" },
+    EOG:  { name: "EOG Resources",       cap: "$74B",  c1: "#1e40af", c2: "#6366f1", logo: "assets/logos/eog.png" },
+    DVN:  { name: "Devon Energy",        cap: "$24B",  c1: "#c2410c", c2: "#fb923c", logo: "assets/logos/dvn.svg" },
+    BKR:  { name: "Baker Hughes",        cap: "$44B",  c1: "#047857", c2: "#34d399", logo: "assets/logos/bkr.png" },
+    HAL:  { name: "Halliburton",         cap: "$25B",  c1: "#991b1b", c2: "#ef4444", logo: "assets/logos/hal.png" },
+    OXY:  { name: "Occidental Petroleum",cap: "$48B",  c1: "#1d4ed8", c2: "#60a5fa", logo: "assets/logos/oxy.png" },
+    SLB:  { name: "SLB",                 cap: "$58B",  c1: "#0f4c81", c2: "#38bdf8", logo: "assets/logos/slb.png" }
+  };
+
+  const MONTHS = RAW_DATA.months;
+  const TICKERS = RAW_DATA.tickers;
+  const SERIES = RAW_DATA.prices;
+  const N = MONTHS.length;
+  const INITIAL_USD = 1000;
+  const ROW_STEP = 111;
+
+  // Precompute normalized multiplier arrays (base = 1.0 at month 0)
+  const MULT = {};
+  for (const t of TICKERS) {
+    const arr = SERIES[t];
+    const p0 = arr[0] || 1;
+    MULT[t] = arr.map((p) => p / p0);
+  }
+
+  // Gaussian smoothing for rank stability (SIGMA = 1.15, window +-3)
+  const SIGMA = 1.15;
+  function getSmoothedMult(ticker, fIdx) {
+    const arr = MULT[ticker];
+    const center = Math.round(fIdx);
+    let wSum = 0;
+    let vSum = 0;
+    for (let k = -3; k <= 3; k++) {
+      const i = Math.max(0, Math.min(N - 1, center + k));
+      const d = i - fIdx;
+      const w = Math.exp(-(d * d) / (2 * SIGMA * SIGMA));
+      wSum += w;
+      vSum += w * arr[i];
+    }
+    return vSum / wSum;
+  }
+
+  function getExactMult(ticker, fIdx) {
+    const arr = MULT[ticker];
+    const i0 = Math.max(0, Math.min(N - 1, Math.floor(fIdx)));
+    const i1 = Math.max(0, Math.min(N - 1, i0 + 1));
+    const frac = fIdx - i0;
+    return arr[i0] * (1 - frac) + arr[i1] * frac;
+  }
+
+  // Precompute integer rank at every month for smooth Y-axis swap interpolation
+  const RANK_AT = {};
+  for (const t of TICKERS) RANK_AT[t] = new Array(N);
+  for (let m = 0; m < N; m++) {
+    const sorted = [...TICKERS].sort((a, b) => getSmoothedMult(b, m) - getSmoothedMult(a, m));
+    sorted.forEach((t, idx) => { RANK_AT[t][m] = idx; });
+  }
+
+  const SIGMA_RANK = 1.0;
+  function getSmoothedRank(ticker, fIdx) {
+    const ranks = RANK_AT[ticker];
+    const center = Math.round(fIdx);
+    let wSum = 0;
+    let rSum = 0;
+    for (let k = -3; k <= 3; k++) {
+      const i = Math.max(0, Math.min(N - 1, center + k));
+      const d = i - fIdx;
+      const w = Math.exp(-(d * d) / (2 * SIGMA_RANK * SIGMA_RANK));
+      wSum += w;
+      rSum += w * ranks[i];
+    }
+    let sr = rSum / wSum;
+    if (fIdx < 1) {
+      sr = ranks[0] * (1 - fIdx) + sr * fIdx;
+    } else if (fIdx > N - 2) {
+      const tEnd = fIdx - (N - 2);
+      sr = sr * (1 - tEnd) + ranks[N - 1] * tEnd;
+    }
+    return sr;
+  }
+
+  const MONTH_NAMES = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+  function formatMonth(ym) {
+    const [y, m] = ym.split("-");
+    return `${MONTH_NAMES[parseInt(m, 10) - 1]} ${y}`;
+  }
+
+  function formatUSD(val) {
+    return "$" + Math.round(val).toLocaleString("en-US");
+  }
+
+  function formatPct(mult) {
+    const pct = Math.round((mult - 1) * 100);
+    return (pct >= 0 ? "+" : "") + pct.toLocaleString("en-US") + "%";
+  }
+
+  // Build static DOM rows once (never rewrite innerHTML per frame)
+  const container = document.getElementById("rows-container");
+  const rowEls = {};
+  for (const t of TICKERS) {
+    const m = META[t];
+    const row = document.createElement("div");
+    row.className = "race-row";
+    row.innerHTML = `
+      <div class="rank-label">#1</div>
+      <div class="logo-box"><img src="${m.logo}" alt="${t}" /></div>
+      <div class="ticker-col">
+        <div class="ticker-name">${t}</div>
+        <div class="ticker-cap">CAP ${m.cap}</div>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" style="background: linear-gradient(90deg, ${m.c1} 0%, ${m.c2} 100%);"></div>
+      </div>
+      <div class="val-col">
+        <div class="val-dollar">$1,000</div>
+        <div class="val-pct">+0%</div>
+      </div>
+    `;
+    container.appendChild(row);
+    rowEls[t] = {
+      row,
+      rank: row.querySelector(".rank-label"),
+      fill: row.querySelector(".bar-fill"),
+      dollar: row.querySelector(".val-dollar"),
+      pct: row.querySelector(".val-pct")
+    };
+  }
+
+  const dateBadge = document.getElementById("date-badge");
+  const footerLeader = document.getElementById("footer-leader");
+  const footerRunners = document.getElementById("footer-runners");
+  const footerVal = document.getElementById("footer-val");
+
+  const modalLogo = document.getElementById("modal-logo");
+  const modalTicker = document.getElementById("modal-ticker");
+  const modalName = document.getElementById("modal-name");
+  const modalVal = document.getElementById("modal-val");
+  const modalPct = document.getElementById("modal-pct");
+  const modalRunners = document.getElementById("modal-runners");
+
+  const raceState = { idx: 0 };
+
+  function renderRace() {
+    const fIdx = Math.max(0, Math.min(N - 1, raceState.idx));
+    const mIdx = Math.min(N - 1, Math.round(fIdx));
+    dateBadge.textContent = formatMonth(MONTHS[mIdx]);
+
+    const items = TICKERS.map((t) => {
+      const sm = getSmoothedMult(t, fIdx);
+      const ex = getExactMult(t, fIdx);
+      const sr = getSmoothedRank(t, fIdx);
+      return { t, sm, ex, sr, usd: INITIAL_USD * ex };
+    });
+
+    items.sort((a, b) => a.sr - b.sr || b.sm - a.sm);
+    const maxUsd = Math.max(1200, items[0].usd);
+
+    items.forEach((item, rank) => {
+      const el = rowEls[item.t];
+      const topPx = Math.min(item.sr, 10) * ROW_STEP;
+      const op = item.sr <= 9 ? 1 : Math.max(0, 10 - item.sr);
+      el.row.style.top = topPx.toFixed(2) + "px";
+      el.row.style.opacity = op.toFixed(3);
+      el.row.style.zIndex = String(30 - rank);
+      el.row.classList.toggle("is-leader", rank === 0);
+      el.rank.textContent = rank === 0 ? "👑" : `#${rank + 1}`;
+
+      const widthPct = Math.max(5, Math.min(100, (item.usd / maxUsd) * 100));
+      el.fill.style.width = widthPct.toFixed(2) + "%";
+      el.dollar.textContent = formatUSD(item.usd);
+
+      const pctVal = Math.round((item.ex - 1) * 100);
+      el.pct.textContent = formatPct(item.ex);
+      el.pct.classList.toggle("neg", pctVal < 0);
+    });
+
+    const w1 = items[0];
+    const w2 = items[1];
+    const w3 = items[2];
+    footerLeader.textContent = `🏆 #1 LEADER: ${w1.t} (${formatPct(w1.ex)})`;
+    footerRunners.textContent = `#2 ${w2.t} (${formatPct(w2.ex)}) | #3 ${w3.t} (${formatPct(w3.ex)})`;
+    footerVal.textContent = formatUSD(w1.usd);
+
+    // Sync winner modal with final or current leader
+    const m1 = META[w1.t];
+    if (modalLogo.getAttribute("src") !== m1.logo) {
+      modalLogo.setAttribute("src", m1.logo);
+    }
+    modalTicker.textContent = w1.t;
+    modalName.textContent = `${m1.name} | CAP ${m1.cap}`;
+    modalVal.textContent = formatUSD(w1.usd);
+    modalPct.textContent = formatPct(w1.ex);
+    modalRunners.textContent = `#2 ${w2.t} (${formatPct(w2.ex)} | ${formatUSD(w2.usd)})  |  #3 ${w3.t} (${formatPct(w3.ex)} | ${formatUSD(w3.usd)})`;
+  }
+
+  renderRace();
+
+  const tl = gsap.timeline({ paused: true });
+  tl.from("#header-clip", { y: -24, opacity: 0, duration: 0.45, ease: "power3.out" }, 0);
+  tl.from("#race-box", { y: 28, opacity: 0, duration: 0.5, ease: "power3.out" }, 0.08);
+  tl.from("#footer-pill", { y: 24, opacity: 0, duration: 0.45, ease: "power3.out" }, 0.14);
+
+  tl.to(raceState, {
+    idx: N - 1,
+    duration: 16.3,
+    ease: "none",
+    onUpdate: renderRace
+  }, 0.5);
+
+  // End Winner Spotlight: blur background + pop up #1 Champion modal
+  tl.to(["#header-clip", "#race-box", "#footer-pill"], {
+    filter: "blur(8px)",
+    opacity: 0.32,
+    duration: 0.45,
+    ease: "power2.out",
+    immediateRender: false
+  }, 17.1);
+
+  tl.fromTo(
+    "#winner-modal",
+    { opacity: 0, scale: 0.8 },
+    { opacity: 1, scale: 1, duration: 0.55, ease: "back.out(1.6)", immediateRender: false },
+    17.15
+  );
+
+  tl.to({}, { duration: 0.1 }, 19.9);
+
+  window.__timelines = window.__timelines || {};
+  window.__timelines["oil-race"] = tl;
+</script>
+</template>
