@@ -1,0 +1,695 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 50%, #ecfdf5 100%);
+      font-family: 'Montserrat', sans-serif;
+      color: #0f172a;
+      overflow: hidden;
+    }
+
+    .grid-subtle {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(15, 23, 42, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15, 23, 42, 0.03) 1px, transparent 1px);
+      background-size: 54px 54px;
+      pointer-events: none;
+    }
+
+    .bg-logos {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .bg-logo {
+      position: absolute;
+      width: 170px;
+      opacity: 0.055;
+      filter: grayscale(100%);
+    }
+
+    .stage {
+      position: absolute;
+      left: 44px;
+      right: 150px;
+      top: 185px;
+      bottom: 235px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 14px;
+    }
+
+    .chart-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .header-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ticker-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ticker-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 6px 16px 6px 8px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .mini-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: top center;
+      border: 2px solid #76b900;
+    }
+
+    .year-chip {
+      background: #dcfce7;
+      border: 2px solid #22c55e;
+      color: #15803d;
+      padding: 6px 18px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 24px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .main-title {
+      font-size: 46px;
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      color: #0f172a;
+    }
+
+    .sub-hook {
+      font-size: 23px;
+      font-weight: 800;
+      color: #b91c1c;
+    }
+
+    /* Live Portfolio Value Card */
+    .value-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 20px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.05);
+    }
+
+    .val-col {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .val-label {
+      font-size: 18px;
+      font-weight: 800;
+      color: #334155;
+      letter-spacing: 0.04em;
+    }
+
+    .val-money {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 40px;
+      font-weight: 900;
+      color: #16a34a;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .val-cap {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 32px;
+      font-weight: 900;
+      color: #0284c7;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
+
+    .val-stock {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 32px;
+      font-weight: 800;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    /* Chart Card */
+    .chart-box {
+      position: relative;
+      width: 100%;
+      height: 700px;
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 28px;
+      box-shadow:
+        0 20px 44px rgba(15, 23, 42, 0.07),
+        0 2px 8px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+    }
+
+    .chart-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Page 1 Hero Portrait Overlay (Jensen Huang) */
+    .ceo-intro {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(240, 253, 244, 0.98) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 24px;
+      z-index: 10;
+    }
+
+    .ceo-frame {
+      width: 340px;
+      height: 360px;
+      border-radius: 26px;
+      overflow: hidden;
+      border: 4px solid #76b900;
+      box-shadow: 0 22px 48px rgba(22, 163, 74, 0.22);
+      position: relative;
+    }
+
+    .ceo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+    }
+
+    .ceo-tag {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .ceo-tag span {
+      color: #76b900;
+    }
+
+    /* Dynamic Event Card placed cleanly OUTSIDE the chart */
+    .event-card {
+      position: relative;
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.98);
+      border: 2px solid #22c55e;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 14px;
+    }
+
+    /* object-fit: contain ensures full product/event image is visible without cropping */
+    .event-thumb {
+      width: 96px;
+      height: 82px;
+      border-radius: 12px;
+      object-fit: contain;
+      padding: 4px;
+      flex-shrink: 0;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+    }
+
+    .event-body {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .event-card.is-crash {
+      border-color: #ef4444;
+      background: rgba(254, 242, 242, 0.96);
+    }
+
+    .event-year {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 21px;
+      font-weight: 900;
+      color: #16a34a;
+    }
+
+    .event-card.is-crash .event-year {
+      color: #dc2626;
+    }
+
+    .event-title {
+      font-size: 25px;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.2;
+    }
+
+    .event-desc {
+      font-size: 20px;
+      font-weight: 600;
+      color: #1e293b;
+      line-height: 1.25;
+    }
+
+    /* Bottom CTA */
+    .cta-box {
+      padding: 15px 20px;
+      border-radius: 20px;
+      background: #0f172a;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      opacity: 0;
+    }
+
+    .cta-next {
+      font-size: 22px;
+      font-weight: 800;
+      color: #86efac;
+      line-height: 1.25;
+    }
+
+    .cta-comment {
+      font-size: 21px;
+      font-weight: 700;
+      color: #fde047;
+    }
+  </style>
+
+  <div id="root" data-composition-id="race" data-width="1080" data-height="1920">
+    <div class="grid-subtle"></div>
+    <div class="bg-logos">
+      <img id="bg-logo-1" class="bg-logo" src="assets/nvda_logo.svg" alt="" style="left: 60px; top: 320px;" />
+      <img id="bg-logo-2" class="bg-logo" src="assets/nvda_logo.svg" alt="" style="left: 680px; top: 240px; width: 200px;" />
+      <img id="bg-logo-3" class="bg-logo" src="assets/nvda_logo.svg" alt="" style="left: 140px; top: 980px; width: 220px;" />
+      <img id="bg-logo-4" class="bg-logo" src="assets/nvda_logo.svg" alt="" style="left: 620px; top: 1320px;" />
+      <img id="bg-logo-5" class="bg-logo" src="assets/nvda_logo.svg" alt="" style="left: 110px; top: 1560px; width: 190px;" />
+    </div>
+
+    <div class="stage">
+      <div id="header-clip" class="header-box clip" data-start="0" data-duration="30">
+        <div class="ticker-row">
+          <div class="ticker-badge">
+            <img class="mini-avatar" src="assets/jensen.jpg" alt="Jensen Huang" />
+            <span>NASDAQ: NVDA</span>
+          </div>
+          <div id="year-chip" class="year-chip">JAN 2016</div>
+        </div>
+        <div id="main-title" class="main-title" data-var-text="headline">IF YOU INVESTED $1,000 IN NVIDIA</div>
+        <div id="sub-hook" class="sub-hook" data-var-text="subhook">WHAT EVENTS CHANGED EVERYTHING?</div>
+
+        <div class="value-strip">
+          <div class="val-col">
+            <span class="val-label">$1,000 BECAME</span>
+            <span id="val-money" class="val-money">$1,000</span>
+          </div>
+          <div class="val-col">
+            <span class="val-label" style="text-align: center;">MARKET CAP</span>
+            <span id="val-cap" class="val-cap">$18B</span>
+          </div>
+          <div class="val-col">
+            <span class="val-label" style="text-align: right;">NVDA PRICE</span>
+            <span id="val-stock" class="val-stock">$0.71</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-group">
+        <!-- Dynamic Event Card directly attached above Chart -->
+        <div id="event-card" class="event-card clip" data-start="0" data-duration="30">
+          <img id="ev-img" class="event-thumb" src="assets/ev_2016.jpg" alt="Event visual" />
+          <div class="event-body">
+            <div id="ev-year" class="event-year">JAN 2016 | $0.71</div>
+            <div id="ev-title" class="event-title">🎮 GTX 1080 (Pascal) Era</div>
+            <div id="ev-desc" class="event-desc">Dominates PC gaming, early AI training adoption</div>
+          </div>
+        </div>
+
+        <div id="chart-clip" class="chart-box clip" data-start="0" data-duration="30">
+          <svg class="chart-svg" viewBox="0 0 886 700" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="nvda-area" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#22c55e" stop-opacity="0.32" />
+                <stop offset="100%" stop-color="#22c55e" stop-opacity="0.01" />
+              </linearGradient>
+              <linearGradient id="nvda-area-red" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ef4444" stop-opacity="0.28" />
+                <stop offset="100%" stop-color="#ef4444" stop-opacity="0.01" />
+              </linearGradient>
+              <filter id="line-shadow" x="-10%" y="-10%" width="120%" height="130%">
+                <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#16a34a" flood-opacity="0.25" />
+              </filter>
+              <clipPath id="ceo-head-clip">
+                <circle cx="0" cy="0" r="34" />
+              </clipPath>
+              <clipPath id="pin-clip-0"><circle cx="0" cy="0" r="25" /></clipPath>
+              <clipPath id="pin-clip-1"><circle cx="0" cy="0" r="25" /></clipPath>
+              <clipPath id="pin-clip-2"><circle cx="0" cy="0" r="25" /></clipPath>
+              <clipPath id="pin-clip-3"><circle cx="0" cy="0" r="25" /></clipPath>
+              <clipPath id="pin-clip-4"><circle cx="0" cy="0" r="25" /></clipPath>
+              <clipPath id="pin-clip-5"><circle cx="0" cy="0" r="25" /></clipPath>
+              <clipPath id="pin-clip-6"><circle cx="0" cy="0" r="25" /></clipPath>
+            </defs>
+
+            <!-- Clean horizontal grid lines -->
+            <line x1="42" y1="85" x2="844" y2="85" stroke="#f1f5f9" stroke-width="2" />
+            <line x1="42" y1="262" x2="844" y2="262" stroke="#f1f5f9" stroke-width="2" />
+            <line x1="42" y1="438" x2="844" y2="438" stroke="#f1f5f9" stroke-width="2" />
+            <line x1="42" y1="615" x2="844" y2="615" stroke="#cbd5e1" stroke-width="2" />
+
+            <!-- All 4 Y-axis price labels -->
+            <text id="y-max-lbl" x="840" y="75" text-anchor="end" fill="#475569" font-family="JetBrains Mono" font-size="19" font-weight="700">$3</text>
+            <text id="y-66-lbl" x="840" y="252" text-anchor="end" fill="#475569" font-family="JetBrains Mono" font-size="19" font-weight="700">$2</text>
+            <text id="y-33-lbl" x="840" y="428" text-anchor="end" fill="#475569" font-family="JetBrains Mono" font-size="19" font-weight="700">$1</text>
+            <text id="y-zero-lbl" x="840" y="605" text-anchor="end" fill="#475569" font-family="JetBrains Mono" font-size="19" font-weight="700">$0</text>
+
+            <!-- Pre-mounted dashed milestone vertical lines + year labels (no innerHTML flicker!) -->
+            <g id="milestones-layer">
+              <g id="ms-0" opacity="0"><line id="ms-line-0" x1="0" y1="0" x2="0" y2="615" stroke="#16a34a" stroke-width="2" stroke-dasharray="6 6" stroke-opacity="0.55" /><text id="ms-txt-0" x="0" y="649" text-anchor="middle" fill="#16a34a" font-family="JetBrains Mono" font-size="19" font-weight="800">2016</text></g>
+              <g id="ms-1" opacity="0"><line id="ms-line-1" x1="0" y1="0" x2="0" y2="615" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 6" stroke-opacity="0.55" /><text id="ms-txt-1" x="0" y="649" text-anchor="middle" fill="#dc2626" font-family="JetBrains Mono" font-size="19" font-weight="800">2018</text></g>
+              <g id="ms-2" opacity="0"><line id="ms-line-2" x1="0" y1="0" x2="0" y2="615" stroke="#16a34a" stroke-width="2" stroke-dasharray="6 6" stroke-opacity="0.55" /><text id="ms-txt-2" x="0" y="649" text-anchor="middle" fill="#16a34a" font-family="JetBrains Mono" font-size="19" font-weight="800">2020</text></g>
+              <g id="ms-3" opacity="0"><line id="ms-line-3" x1="0" y1="0" x2="0" y2="615" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 6" stroke-opacity="0.55" /><text id="ms-txt-3" x="0" y="649" text-anchor="middle" fill="#dc2626" font-family="JetBrains Mono" font-size="19" font-weight="800">2022</text></g>
+              <g id="ms-4" opacity="0"><line id="ms-line-4" x1="0" y1="0" x2="0" y2="615" stroke="#16a34a" stroke-width="2" stroke-dasharray="6 6" stroke-opacity="0.55" /><text id="ms-txt-4" x="0" y="649" text-anchor="middle" fill="#16a34a" font-family="JetBrains Mono" font-size="19" font-weight="800">2023</text></g>
+              <g id="ms-5" opacity="0"><line id="ms-line-5" x1="0" y1="0" x2="0" y2="615" stroke="#16a34a" stroke-width="2" stroke-dasharray="6 6" stroke-opacity="0.55" /><text id="ms-txt-5" x="0" y="649" text-anchor="middle" fill="#16a34a" font-family="JetBrains Mono" font-size="19" font-weight="800">2024</text></g>
+              <g id="ms-6" opacity="0"><line id="ms-line-6" x1="0" y1="0" x2="0" y2="615" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 6" stroke-opacity="0.55" /><text id="ms-txt-6" x="0" y="649" text-anchor="middle" fill="#dc2626" font-family="JetBrains Mono" font-size="19" font-weight="800">NOW</text></g>
+            </g>
+
+            <!-- Area & Smooth Line -->
+            <path id="area-nvda" d="M 48 560 L 48 615 Z" fill="url(#nvda-area)" />
+            <path id="line-nvda" d="M 48 560" fill="none" stroke="#16a34a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" filter="url(#line-shadow)" />
+
+            <!-- Pre-mounted Circular Event Image Pins (r=25, zero flicker!) -->
+            <g id="pins-layer">
+              <g id="pin-0" opacity="0"><circle r="31" fill="#16a34a" fill-opacity="0.18" /><circle r="25" fill="#ffffff" /><image href="assets/ev_2016.jpg" x="-25" y="-25" width="50" height="50" preserveAspectRatio="xMidYMid slice" clip-path="url(#pin-clip-0)" /><circle r="25" fill="none" stroke="#16a34a" stroke-width="3.5" /></g>
+              <g id="pin-1" opacity="0"><circle r="31" fill="#dc2626" fill-opacity="0.18" /><circle r="25" fill="#ffffff" /><image href="assets/ev_2018.jpg" x="-25" y="-25" width="50" height="50" preserveAspectRatio="xMidYMid slice" clip-path="url(#pin-clip-1)" /><circle r="25" fill="none" stroke="#dc2626" stroke-width="3.5" /></g>
+              <g id="pin-2" opacity="0"><circle r="31" fill="#16a34a" fill-opacity="0.18" /><circle r="25" fill="#ffffff" /><image href="assets/ev_2020.png" x="-22" y="-22" width="44" height="44" preserveAspectRatio="xMidYMid meet" clip-path="url(#pin-clip-2)" /><circle r="25" fill="none" stroke="#16a34a" stroke-width="3.5" /></g>
+              <g id="pin-3" opacity="0"><circle r="31" fill="#dc2626" fill-opacity="0.18" /><circle r="25" fill="#ffffff" /><image href="assets/ev_2022.jpg" x="-25" y="-25" width="50" height="50" preserveAspectRatio="xMidYMid slice" clip-path="url(#pin-clip-3)" /><circle r="25" fill="none" stroke="#dc2626" stroke-width="3.5" /></g>
+              <g id="pin-4" opacity="0"><circle r="31" fill="#16a34a" fill-opacity="0.18" /><circle r="25" fill="#ffffff" /><image href="assets/ev_2023.jpg" x="-25" y="-25" width="50" height="50" preserveAspectRatio="xMidYMid slice" clip-path="url(#pin-clip-4)" /><circle r="25" fill="none" stroke="#16a34a" stroke-width="3.5" /></g>
+              <g id="pin-5" opacity="0"><circle r="31" fill="#16a34a" fill-opacity="0.18" /><circle r="25" fill="#ffffff" /><image href="assets/ev_2026.jpg" x="-25" y="-25" width="50" height="50" preserveAspectRatio="xMidYMid slice" clip-path="url(#pin-clip-5)" /><circle r="25" fill="none" stroke="#16a34a" stroke-width="3.5" /></g>
+              <g id="pin-6" opacity="0"><circle r="31" fill="#dc2626" fill-opacity="0.18" /><circle r="25" fill="#ffffff" /><image href="assets/ev_2026_affair.svg" x="-18" y="-18" width="36" height="36" preserveAspectRatio="xMidYMid meet" clip-path="url(#pin-clip-6)" /><circle r="25" fill="none" stroke="#dc2626" stroke-width="3.5" /></g>
+            </g>
+
+            <!-- Larger Leading CEO Avatar Dot (r=34) -->
+            <g id="head-dot" transform="translate(48, 560)">
+              <circle id="head-halo" r="42" fill="rgba(22, 163, 74, 0.22)" />
+              <image
+                href="assets/jensen.jpg"
+                x="-34"
+                y="-34"
+                width="68"
+                height="68"
+                preserveAspectRatio="xMidYMin slice"
+                clip-path="url(#ceo-head-clip)"
+              />
+              <circle id="head-ring" r="34" fill="none" stroke="#16a34a" stroke-width="4" />
+            </g>
+          </svg>
+
+          <!-- Page 1 Hero CEO Portrait (Jensen Huang) -->
+          <div id="ceo-intro" class="ceo-intro">
+            <div class="ceo-frame">
+              <img class="ceo-img" src="assets/jensen.jpg" alt="Jensen Huang CEO NVIDIA" />
+            </div>
+            <div class="ceo-tag"><span>JENSEN HUANG</span> — NVIDIA CEO</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="cta-box" class="cta-box clip" data-start="26.8" data-duration="3.2">
+        <div class="cta-next" data-var-text="nextEp">NEXT: $1,000 IN BITCOIN OR APPLE IN 2016?</div>
+        <div class="cta-comment">COMMENT WHICH STOCK NEXT 👇</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Real monthly split-adjusted NVDA close prices from Yahoo Finance (Jan 2016 -> Nov 2026, 131 months)
+    const nvdaMonthly = [
+      ["2016-01", 0.71], ["2016-02", 0.77], ["2016-03", 0.87], ["2016-04", 0.87], ["2016-05", 1.14], ["2016-06", 1.15],
+      ["2016-07", 1.40], ["2016-08", 1.50], ["2016-09", 1.68], ["2016-10", 1.75], ["2016-11", 2.27], ["2016-12", 2.62],
+      ["2017-01", 2.68], ["2017-02", 2.50], ["2017-03", 2.68], ["2017-04", 2.57], ["2017-05", 3.55], ["2017-06", 3.56],
+      ["2017-07", 4.00], ["2017-08", 4.18], ["2017-09", 4.41], ["2017-10", 5.10], ["2017-11", 4.95], ["2017-12", 4.77],
+      ["2018-01", 6.06], ["2018-02", 5.97], ["2018-03", 5.72], ["2018-04", 5.55], ["2018-05", 6.23], ["2018-06", 5.85],
+      ["2018-07", 6.05], ["2018-08", 6.94], ["2018-09", 6.94], ["2018-10", 5.21], ["2018-11", 4.04], ["2018-12", 3.30],
+      ["2019-01", 3.56], ["2019-02", 3.82], ["2019-03", 4.45], ["2019-04", 4.48], ["2019-05", 3.36], ["2019-06", 4.07],
+      ["2019-07", 4.18], ["2019-08", 4.16], ["2019-09", 4.32], ["2019-10", 4.99], ["2019-11", 5.38], ["2019-12", 5.84],
+      ["2020-01", 5.87], ["2020-02", 6.71], ["2020-03", 6.55], ["2020-04", 7.26], ["2020-05", 8.82], ["2020-06", 9.44],
+      ["2020-07", 10.55], ["2020-08", 13.30], ["2020-09", 13.46], ["2020-10", 12.47], ["2020-11", 13.33], ["2020-12", 12.99],
+      ["2021-01", 12.92], ["2021-02", 13.64], ["2021-03", 13.28], ["2021-04", 14.94], ["2021-05", 16.17], ["2021-06", 19.91],
+      ["2021-07", 19.41], ["2021-08", 22.29], ["2021-09", 20.63], ["2021-10", 25.45], ["2021-11", 32.53], ["2021-12", 29.29],
+      ["2022-01", 24.38], ["2022-02", 24.28], ["2022-03", 27.17], ["2022-04", 18.47], ["2022-05", 18.60], ["2022-06", 15.10],
+      ["2022-07", 18.09], ["2022-08", 15.04], ["2022-09", 12.10], ["2022-10", 13.45], ["2022-11", 16.87], ["2022-12", 14.57],
+      ["2023-01", 19.47], ["2023-02", 23.14], ["2023-03", 27.69], ["2023-04", 27.66], ["2023-05", 37.71], ["2023-06", 42.17],
+      ["2023-07", 46.59], ["2023-08", 49.20], ["2023-09", 43.37], ["2023-10", 40.66], ["2023-11", 46.63], ["2023-12", 49.38],
+      ["2024-01", 61.35], ["2024-02", 78.88], ["2024-03", 90.10], ["2024-04", 86.16], ["2024-05", 109.32], ["2024-06", 123.20],
+      ["2024-07", 116.70], ["2024-08", 119.04], ["2024-09", 121.12], ["2024-10", 132.40], ["2024-11", 137.88], ["2024-12", 133.94],
+      ["2025-01", 119.76], ["2025-02", 124.59], ["2025-03", 108.11], ["2025-04", 108.65], ["2025-05", 134.79], ["2025-06", 157.60],
+      ["2025-07", 177.43], ["2025-08", 173.75], ["2025-09", 186.13], ["2025-10", 202.01], ["2025-11", 176.58], ["2025-12", 186.06],
+      ["2026-01", 190.68], ["2026-02", 176.78], ["2026-03", 174.00], ["2026-04", 199.11], ["2026-05", 210.66], ["2026-06", 199.87],
+      ["2026-07", 200.53], ["2026-08", 220.53], ["2026-09", 228.38], ["2026-10", 204.64], ["2026-11", 150.49]
+    ];
+
+    const MONTH_NAMES = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+    const TOTAL_MONTHS = nvdaMonthly.length - 1; // 130
+
+    const events = [
+      { idx: 4,   shortYr: "2016", img: "assets/ev_2016.jpg", yearLabel: "MAY 2016 | $1.14", title: "🎮 GTX 1080 (Pascal) Launch", desc: "Dominates PC gaming, early AI training adoption", crash: false },
+      { idx: 35,  shortYr: "2018", img: "assets/ev_2018.jpg", yearLabel: "DEC 2018 | -52% CRASH", title: "⛏️ Crypto Mining Bust", desc: "Used GPUs flood the market, stock drops in half", crash: true },
+      { idx: 51,  shortYr: "2020", img: "assets/ev_2020.png", yearLabel: "APR 2020 | $7.26", title: "🏠 COVID-19 Lockdowns", desc: "Global PC boom and Mellanox acquisition", crash: false },
+      { idx: 80,  shortYr: "2022", img: "assets/ev_2022.jpg", yearLabel: "SEP 2022 | -63% PANIC", title: "📉 Inflation & Rate Hikes", desc: "Falls from $32.5 to $12.1 before ChatGPT launches", crash: true },
+      { idx: 88,  shortYr: "2023", img: "assets/ev_2023.jpg", yearLabel: "MAY 2023 | AI BOOM", title: "🤖 H100 AI Chip Frenzy", desc: "Big Tech scrambles for AI GPUs, hits $1T+", crash: false },
+      { idx: 101, shortYr: "2024", img: "assets/ev_2026.jpg", yearLabel: "JUN 2024 | $123.20", title: "🚀 10-for-1 Split & Blackwell", desc: "Surpasses $3T valuation as AI backbone", crash: false },
+      { idx: 129, shortYr: "NOW",  img: "assets/ev_2026_affair.svg", yearLabel: "NOV 2026 | -34% CEO SHOCK", title: "💔 Affair Scandal, Exit & Return", desc: "Jensen resigns Nov 12, reinstated Nov 23 ($211,958 total)", crash: true },
+    ];
+
+    function formatMonthLabel(ym) {
+      const parts = ym.split("-");
+      const yr = parts[0];
+      const mo = parseInt(parts[1], 10) - 1;
+      return MONTH_NAMES[mo] + " " + yr;
+    }
+
+    function samplePrice(idxFloat) {
+      const c = Math.max(0, Math.min(TOTAL_MONTHS, idxFloat));
+      const i = Math.floor(c);
+      const n = Math.min(TOTAL_MONTHS, i + 1);
+      const f = c - i;
+      return nvdaMonthly[i][1] + (nvdaMonthly[n][1] - nvdaMonthly[i][1]) * f;
+    }
+
+    function formatUSD(amount) {
+      return "$" + Math.round(amount).toLocaleString("en-US");
+    }
+
+    function formatMarketCap(billions) {
+      if (billions >= 1000) {
+        return "$" + (billions / 1000).toFixed(2) + "T";
+      }
+      return "$" + Math.round(billions) + "B";
+    }
+
+    const X_START = 48;
+    const X_END = 775;
+    const Y_BOTTOM = 615;
+    const Y_TOP = 85;
+
+    const state = { idx: 0 };
+
+    function renderChart() {
+      const currIdx = state.idx;
+      const monthIndex = Math.min(TOTAL_MONTHS, Math.floor(currIdx + 0.001));
+      document.getElementById("year-chip").textContent = formatMonthLabel(nvdaMonthly[monthIndex][0]);
+
+      const currPrice = samplePrice(currIdx);
+      const currPortfolio = 1000 * (currPrice / nvdaMonthly[0][1]);
+      const currCapB = 3380 * (currPrice / 138.0);
+
+      document.getElementById("val-money").textContent = formatUSD(currPortfolio);
+      document.getElementById("val-cap").textContent = formatMarketCap(currCapB);
+      document.getElementById("val-stock").textContent = "$" + currPrice.toFixed(2);
+
+      let maxSeen = 3.0;
+      const pts = [];
+      const wholeMonths = Math.floor(currIdx);
+      for (let m = 0; m <= wholeMonths; m++) {
+        const mp = nvdaMonthly[m][1];
+        if (mp > maxSeen) maxSeen = mp;
+        pts.push({ idx: m, price: mp });
+      }
+      if (currIdx > wholeMonths) {
+        if (currPrice > maxSeen) maxSeen = currPrice;
+        pts.push({ idx: currIdx, price: currPrice });
+      }
+      if (pts.length === 0) {
+        pts.push({ idx: 0, price: nvdaMonthly[0][1] });
+      }
+      const yCeil = maxSeen * 1.14;
+
+      document.getElementById("y-max-lbl").textContent = "$" + Math.round(yCeil);
+      document.getElementById("y-66-lbl").textContent = "$" + Math.round(yCeil * 0.67);
+      document.getElementById("y-33-lbl").textContent = "$" + Math.round(yCeil * 0.33);
+
+      function toX(idxVal) { return X_START + (idxVal / TOTAL_MONTHS) * (X_END - X_START); }
+      function toY(p) {
+        const norm = Math.max(0, Math.min(1, p / yCeil));
+        return Y_BOTTOM - norm * (Y_BOTTOM - Y_TOP);
+      }
+
+      let d = "";
+      let lastX = X_START;
+      let lastY = toY(nvdaMonthly[0][1]);
+      for (let i = 0; i < pts.length; i++) {
+        const px = toX(pts[i].idx);
+        const py = toY(pts[i].price);
+        d += (i === 0 ? "M " : " L ") + px.toFixed(1) + " " + py.toFixed(1);
+        lastX = px;
+        lastY = py;
+      }
+
+      document.getElementById("line-nvda").setAttribute("d", d);
+      document.getElementById("area-nvda").setAttribute(
+        "d",
+        d + " L " + lastX.toFixed(1) + " " + Y_BOTTOM + " L " + X_START + " " + Y_BOTTOM + " Z"
+      );
+      document.getElementById("head-dot").setAttribute("transform", "translate(" + lastX.toFixed(1) + "," + lastY.toFixed(1) + ")");
+
+      let activeEvent = events[0];
+
+      for (let i = 0; i < events.length; i++) {
+        const ev = events[i];
+        const msEl = document.getElementById("ms-" + i);
+        const pinEl = document.getElementById("pin-" + i);
+        if (currIdx >= ev.idx) {
+          activeEvent = ev;
+          const ex = toX(ev.idx);
+          const ey = toY(nvdaMonthly[ev.idx][1]);
+          const lineEl = document.getElementById("ms-line-" + i);
+          const txtEl = document.getElementById("ms-txt-" + i);
+          lineEl.setAttribute("x1", ex.toFixed(1));
+          lineEl.setAttribute("y1", ey.toFixed(1));
+          lineEl.setAttribute("x2", ex.toFixed(1));
+          txtEl.setAttribute("x", ex.toFixed(1));
+          msEl.setAttribute("opacity", "1");
+
+          pinEl.setAttribute("transform", "translate(" + ex.toFixed(1) + "," + ey.toFixed(1) + ")");
+          pinEl.setAttribute("opacity", "1");
+        } else {
+          msEl.setAttribute("opacity", "0");
+          pinEl.setAttribute("opacity", "0");
+        }
+      }
+
+      const card = document.getElementById("event-card");
+      const chartClip = document.getElementById("chart-clip");
+      const evImg = document.getElementById("ev-img");
+      if (evImg.getAttribute("src") !== activeEvent.img) {
+        evImg.setAttribute("src", activeEvent.img);
+      }
+      document.getElementById("ev-year").textContent = activeEvent.yearLabel;
+      document.getElementById("ev-title").textContent = activeEvent.title;
+      document.getElementById("ev-desc").textContent = activeEvent.desc;
+
+      // Gentle card pop only (keep chart rock-steady with zero line jitter)
+      const dist = currIdx - activeEvent.idx;
+      if (activeEvent.idx > 4 && dist >= 0 && dist <= 3.0) {
+        const decay = Math.exp(-dist * 1.1);
+        const popScale = 1 + 0.035 * decay;
+        card.style.transform = "scale(" + popScale.toFixed(4) + ")";
+      } else {
+        card.style.transform = "scale(1)";
+      }
+      chartClip.style.transform = "translate(0px, 0px)";
+
+      if (activeEvent.crash) {
+        card.classList.add("is-crash");
+        document.getElementById("line-nvda").setAttribute("stroke", "#dc2626");
+        document.getElementById("area-nvda").setAttribute("fill", "url(#nvda-area-red)");
+        document.getElementById("head-ring").setAttribute("stroke", "#dc2626");
+        document.getElementById("head-halo").setAttribute("fill", "rgba(220, 38, 38, 0.22)");
+      } else {
+        card.classList.remove("is-crash");
+        document.getElementById("line-nvda").setAttribute("stroke", "#16a34a");
+        document.getElementById("area-nvda").setAttribute("fill", "url(#nvda-area)");
+        document.getElementById("head-ring").setAttribute("stroke", "#16a34a");
+        document.getElementById("head-halo").setAttribute("fill", "rgba(22, 163, 74, 0.22)");
+      }
+    }
+
+    const tl = gsap.timeline({ paused: true });
+
+    // 30s continuous background grid drift + floating faint NVIDIA logos
+    tl.fromTo(
+      ".grid-subtle",
+      { backgroundPosition: "0px 0px" },
+      { backgroundPosition: "-480px -270px", duration: 30, ease: "none" },
+      0
+    );
+    tl.fromTo("#bg-logo-1", { y: 0, rotation: -8 }, { y: -220, rotation: 8, duration: 30, ease: "none" }, 0);
+    tl.fromTo("#bg-logo-2", { y: 0, rotation: 10 }, { y: -260, rotation: -6, duration: 30, ease: "none" }, 0);
+    tl.fromTo("#bg-logo-3", { y: 0, rotation: -5 }, { y: -240, rotation: 10, duration: 30, ease: "none" }, 0);
+    tl.fromTo("#bg-logo-4", { y: 0, rotation: 6 }, { y: -220, rotation: -10, duration: 30, ease: "none" }, 0);
+    tl.fromTo("#bg-logo-5", { y: 0, rotation: -10 }, { y: -250, rotation: 6, duration: 30, ease: "none" }, 0);
+
+    tl.fromTo("#ceo-intro", { opacity: 1, scale: 1 }, { opacity: 0, scale: 0.94, duration: 0.5, ease: "power2.inOut", immediateRender: false }, 1.4);
+
+    tl.fromTo("#main-title", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 0);
+    tl.fromTo("#sub-hook", { opacity: 0 }, { opacity: 1, duration: 0.35 }, 0.1);
+
+    // 25.2 seconds of smooth monthly progression (Jan 2016 -> Nov 2026)
+    tl.fromTo(
+      state,
+      { idx: 0 },
+      { idx: TOTAL_MONTHS, duration: 25.2, ease: "none", immediateRender: false, onUpdate: renderChart },
+      1.8
+    );
+
+    tl.fromTo("#cta-box", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 26.8);
+
+    renderChart();
+    window.__timelines = window.__timelines || {};
+    window.__timelines["race"] = tl;
+  </script>
+</template>
