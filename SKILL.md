@@ -24,12 +24,22 @@ Build high-retention, repeatable **9:16 vertical finance storytelling videos** (
    - **No Middle Dots:** Never use `•` anywhere in copy; use `|` or `—`.
    - **No Footer Clutter:** Do not place small disclaimer/safe-zone notes at the bottom of the frame.
 
+## Modes
+
+1. **Mode 1 — Single Asset (`templates/compositions/race.html`):** Deep-dive into one stock/coin (`NVDA`, `AAPL`, `BTC-USD`) with a CEO intro, dynamic Y-axis, milestone photo pins, and Market Cap tracking.
+2. **Mode 2 — 2-Company Versus (`templates/compositions/versus.html`):** Head-to-head race between two assets (e.g., `FPT.VN` vs `VNM.VN`, `AAPL` vs `MSFT`, `BTC-USD` vs `NVDA`). Both start at the same initial capital (e.g., `100M VND` for `.VN` tickers, `$1,000` for US/Crypto) and race on a shared dynamic Y-axis with lead-change card highlighting.
+
 ## Workflow
 
 1. **Fetch Real Monthly Prices:**
-   ```bash
-   python scripts/fetch_monthly_prices.py --ticker NVDA --start 2016-01-01 --out monthly.json
-   ```
+   - Single asset:
+     ```bash
+     python scripts/fetch_monthly_prices.py --ticker NVDA --start 2016-01-01 --out monthly.json
+     ```
+   - Two-company comparison (including Vietnam stocks with `.VN` suffix):
+     ```bash
+     python scripts/fetch_monthly_prices.py --tickers FPT.VN,VNM.VN --start 2016-01-01 --out versus_monthly.json
+     ```
 2. **Research Events & Download Real Assets:**
    - Search for 6–7 key historical catalysts (including the latest current-month news) and download authentic images (CEO portrait, hardware/product photos, crisis/crash visuals, company SVG logo) into `assets/`.
 3. **Generate Clean Audio (BGM + SFX):**

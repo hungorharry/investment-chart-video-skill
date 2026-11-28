@@ -1,0 +1,392 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 50%, #f0f9ff 100%);
+      font-family: 'Montserrat', sans-serif;
+      color: #0f172a;
+      overflow: hidden;
+    }
+
+    .grid-subtle {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(15, 23, 42, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15, 23, 42, 0.03) 1px, transparent 1px);
+      background-size: 54px 54px;
+      pointer-events: none;
+    }
+
+    .stage {
+      position: absolute;
+      left: 44px;
+      right: 150px;
+      top: 185px;
+      bottom: 235px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 14px;
+    }
+
+    .header-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ticker-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ticker-badge {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 21px;
+      font-weight: 800;
+    }
+
+    .year-chip {
+      background: #e0f2fe;
+      border: 2px solid #0284c7;
+      color: #0369a1;
+      padding: 6px 18px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 24px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .main-title {
+      font-size: 44px;
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      color: #0f172a;
+    }
+
+    .sub-hook {
+      font-size: 22px;
+      font-weight: 800;
+      color: #b91c1c;
+    }
+
+    /* VS Comparison Strip */
+    .vs-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .vs-card {
+      padding: 12px 16px;
+      border-radius: 18px;
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .vs-card.is-leading-a {
+      border-color: #16a34a;
+      background: #f0fdf4;
+    }
+
+    .vs-card.is-leading-b {
+      border-color: #ea580c;
+      background: #fff7ed;
+    }
+
+    .vs-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      font-weight: 800;
+      color: #334155;
+    }
+
+    .vs-money-a {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 36px;
+      font-weight: 900;
+      color: #16a34a;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vs-money-b {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 36px;
+      font-weight: 900;
+      color: #ea580c;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chart-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .event-card {
+      position: relative;
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.98);
+      border: 2px solid #0284c7;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .event-thumb {
+      width: 92px;
+      height: 78px;
+      border-radius: 12px;
+      object-fit: contain;
+      padding: 4px;
+      flex-shrink: 0;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+    }
+
+    .event-body {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .event-year {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      font-weight: 900;
+      color: #0369a1;
+    }
+
+    .event-title {
+      font-size: 24px;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.2;
+    }
+
+    .event-desc {
+      font-size: 19px;
+      font-weight: 600;
+      color: #1e293b;
+      line-height: 1.25;
+    }
+
+    .chart-box {
+      position: relative;
+      width: 100%;
+      height: 690px;
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 28px;
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.07);
+      overflow: hidden;
+    }
+
+    .chart-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .cta-box {
+      padding: 15px 20px;
+      border-radius: 20px;
+      background: #0f172a;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      opacity: 0;
+    }
+
+    .cta-next {
+      font-size: 22px;
+      font-weight: 800;
+      color: #86efac;
+    }
+
+    .cta-comment {
+      font-size: 21px;
+      font-weight: 700;
+      color: #fde047;
+    }
+  </style>
+
+  <div id="root" data-composition-id="versus" data-width="1080" data-height="1920">
+    <div class="grid-subtle"></div>
+
+    <div class="stage">
+      <div id="header-clip" class="header-box clip" data-start="0" data-duration="30">
+        <div class="ticker-row">
+          <div class="ticker-badge" data-var-text="pairBadge">FPT vs VNM (2016–2026)</div>
+          <div id="year-chip" class="year-chip">JAN 2016</div>
+        </div>
+        <div id="main-title" class="main-title" data-var-text="headline">100M VND IN FPT vs VINAMILK</div>
+        <div id="sub-hook" class="sub-hook" data-var-text="subhook">WHO WINS AFTER 10 YEARS?</div>
+
+        <div class="vs-strip">
+          <div id="card-a" class="vs-card is-leading-a">
+            <span class="vs-label" id="lbl-a">FPT (TECH)</span>
+            <span class="vs-money-a" id="val-a">100M</span>
+          </div>
+          <div id="card-b" class="vs-card">
+            <span class="vs-label" id="lbl-b">VNM (DAIRY)</span>
+            <span class="vs-money-b" id="val-b">100M</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-group">
+        <div id="event-card" class="event-card clip" data-start="0" data-duration="30">
+          <img id="ev-img" class="event-thumb" src="assets/ev_a.jpg" alt="Event" />
+          <div class="event-body">
+            <div id="ev-year" class="event-year">JAN 2016</div>
+            <div id="ev-title" class="event-title">Starting Line: 100M Each</div>
+            <div id="ev-desc" class="event-desc">Both start equal in Jan 2016</div>
+          </div>
+        </div>
+
+        <div id="chart-clip" class="chart-box clip" data-start="0" data-duration="30">
+          <svg class="chart-svg" viewBox="0 0 886 690" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <clipPath id="clip-head-a"><circle cx="0" cy="0" r="30" /></clipPath>
+              <clipPath id="clip-head-b"><circle cx="0" cy="0" r="30" /></clipPath>
+            </defs>
+
+            <line x1="42" y1="85" x2="844" y2="85" stroke="#f1f5f9" stroke-width="2" />
+            <line x1="42" y1="260" x2="844" y2="260" stroke="#f1f5f9" stroke-width="2" />
+            <line x1="42" y1="435" x2="844" y2="435" stroke="#f1f5f9" stroke-width="2" />
+            <line x1="42" y1="610" x2="844" y2="610" stroke="#cbd5e1" stroke-width="2" />
+
+            <text id="y-max-lbl" x="840" y="75" text-anchor="end" fill="#475569" font-family="JetBrains Mono" font-size="19" font-weight="700">200M</text>
+            <text id="y-66-lbl" x="840" y="250" text-anchor="end" fill="#475569" font-family="JetBrains Mono" font-size="19" font-weight="700">133M</text>
+            <text id="y-33-lbl" x="840" y="425" text-anchor="end" fill="#475569" font-family="JetBrains Mono" font-size="19" font-weight="700">67M</text>
+            <text id="y-zero-lbl" x="840" y="600" text-anchor="end" fill="#475569" font-family="JetBrains Mono" font-size="19" font-weight="700">0</text>
+
+            <path id="line-b" d="M 48 520" fill="none" stroke="#ea580c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+            <path id="line-a" d="M 48 520" fill="none" stroke="#16a34a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+
+            <g id="head-b" transform="translate(48, 520)">
+              <circle r="36" fill="rgba(234, 88, 12, 0.18)" />
+              <image href="assets/logo_b.png" x="-30" y="-30" width="60" height="60" preserveAspectRatio="xMidYMid slice" clip-path="url(#clip-head-b)" />
+              <circle r="30" fill="none" stroke="#ea580c" stroke-width="4" />
+            </g>
+            <g id="head-a" transform="translate(48, 520)">
+              <circle r="36" fill="rgba(22, 163, 74, 0.18)" />
+              <image href="assets/logo_a.png" x="-30" y="-30" width="60" height="60" preserveAspectRatio="xMidYMid slice" clip-path="url(#clip-head-a)" />
+              <circle r="30" fill="none" stroke="#16a34a" stroke-width="4" />
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div id="cta-box" class="cta-box clip" data-start="26.8" data-duration="3.2">
+        <div class="cta-next" data-var-text="nextEp">NEXT BATTLE: VCB vs HPG FROM 2016?</div>
+        <div class="cta-comment">COMMENT YOUR MATCHUP BELOW 👇</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Replace with aligned monthly.json output from:
+    // python scripts/fetch_monthly_prices.py --tickers FPT.VN,VNM.VN --start 2016-01-01
+    const months = ["2016-01", "2026-11"];
+    const pricesA = [7326.19, 44600.0];
+    const pricesB = [39677.69, 52500.0];
+    const INITIAL_INVEST = 100; // e.g. 100M VND or $1,000
+
+    const TOTAL = months.length - 1;
+    const X_START = 48;
+    const X_END = 775;
+    const Y_BOTTOM = 610;
+    const Y_TOP = 85;
+    const state = { idx: 0 };
+
+    function sampleArr(arr, idxFloat) {
+      const c = Math.max(0, Math.min(TOTAL, idxFloat));
+      const i = Math.floor(c);
+      const n = Math.min(TOTAL, i + 1);
+      return arr[i] + (arr[n] - arr[i]) * (c - i);
+    }
+
+    function renderVersus() {
+      const currIdx = state.idx;
+      const mIdx = Math.min(TOTAL, Math.floor(currIdx + 0.001));
+      document.getElementById("year-chip").textContent = months[mIdx];
+
+      const valA = INITIAL_INVEST * (sampleArr(pricesA, currIdx) / pricesA[0]);
+      const valB = INITIAL_INVEST * (sampleArr(pricesB, currIdx) / pricesB[0]);
+
+      document.getElementById("val-a").textContent = Math.round(valA) + "M";
+      document.getElementById("val-b").textContent = Math.round(valB) + "M";
+
+      document.getElementById("card-a").classList.toggle("is-leading-a", valA >= valB);
+      document.getElementById("card-b").classList.toggle("is-leading-b", valB > valA);
+
+      let maxSeen = INITIAL_INVEST * 1.5;
+      const whole = Math.floor(currIdx);
+      const ptsA = [];
+      const ptsB = [];
+      for (let m = 0; m <= whole; m++) {
+        const a = INITIAL_INVEST * (pricesA[m] / pricesA[0]);
+        const b = INITIAL_INVEST * (pricesB[m] / pricesB[0]);
+        if (a > maxSeen) maxSeen = a;
+        if (b > maxSeen) maxSeen = b;
+        ptsA.push({ idx: m, val: a });
+        ptsB.push({ idx: m, val: b });
+      }
+      if (currIdx > whole) {
+        if (valA > maxSeen) maxSeen = valA;
+        if (valB > maxSeen) maxSeen = valB;
+        ptsA.push({ idx: currIdx, val: valA });
+        ptsB.push({ idx: currIdx, val: valB });
+      }
+
+      const yCeil = maxSeen * 1.15;
+      document.getElementById("y-max-lbl").textContent = Math.round(yCeil) + "M";
+      document.getElementById("y-66-lbl").textContent = Math.round(yCeil * 0.67) + "M";
+      document.getElementById("y-33-lbl").textContent = Math.round(yCeil * 0.33) + "M";
+
+      const toX = (i) => X_START + (i / Math.max(1, TOTAL)) * (X_END - X_START);
+      const toY = (v) => Y_BOTTOM - Math.max(0, Math.min(1, v / yCeil)) * (Y_BOTTOM - Y_TOP);
+
+      const buildD = (pts) => pts.map((p, idx) => (idx === 0 ? "M " : " L ") + toX(p.idx).toFixed(1) + " " + toY(p.val).toFixed(1)).join("");
+      document.getElementById("line-a").setAttribute("d", buildD(ptsA));
+      document.getElementById("line-b").setAttribute("d", buildD(ptsB));
+
+      const lastA = ptsA[ptsA.length - 1];
+      const lastB = ptsB[ptsB.length - 1];
+      document.getElementById("head-a").setAttribute("transform", "translate(" + toX(lastA.idx).toFixed(1) + "," + toY(lastA.val).toFixed(1) + ")");
+      document.getElementById("head-b").setAttribute("transform", "translate(" + toX(lastB.idx).toFixed(1) + "," + toY(lastB.val).toFixed(1) + ")");
+    }
+
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(".grid-subtle", { backgroundPosition: "0px 0px" }, { backgroundPosition: "-480px -270px", duration: 30, ease: "none" }, 0);
+    tl.fromTo(state, { idx: 0 }, { idx: TOTAL, duration: 25.2, ease: "none", immediateRender: false, onUpdate: renderVersus }, 1.8);
+    tl.fromTo("#cta-box", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 26.8);
+
+    renderVersus();
+    window.__timelines = window.__timelines || {};
+    window.__timelines["versus"] = tl;
+  </script>
+</template>
